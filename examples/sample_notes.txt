@@ -1,0 +1,7 @@
+Weekly Architecture Sync - November 2, 2026
+Attendees: Marcus Chen, Elena Rostova, David Kim
+
+Action Items:
+1. Marcus Chen will finalize the API rate-limiting policy by November 9, 2026.
+2. Elena Rostova will contact vendor support at support@cloudpulse.example.com regarding TLS 1.3 certificates.
+3. David Kim will benchmark the new PDF ingestion pipeline on a 50-page technical manual.

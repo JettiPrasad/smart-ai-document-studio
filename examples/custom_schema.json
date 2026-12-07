@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProjectReportExtraction",
+  "type": "object",
+  "properties": {
+    "client_name": { "type": "string" },
+    "report_date": { "type": "string" },
+    "total_budget": { "type": "string" },
+    "key_risks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "action_owners": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

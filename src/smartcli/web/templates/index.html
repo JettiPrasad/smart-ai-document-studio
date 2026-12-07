@@ -1,0 +1,383 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="app-shell">
+  <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+  <!-- Compact 4-Item Sidebar -->
+  <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Smart AI</div>
+        <div class="brand-sub">Document Studio</div>
+      </div>
+    </div>
+
+    <nav class="nav-list" aria-label="Primary Navigation">
+      <button class="nav-item active" data-view="dashboard" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span>Dashboard</span>
+      </button>
+
+      <button class="nav-item" data-view="documents" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+        </svg>
+        <span>Documents</span>
+      </button>
+
+      <button class="nav-item" data-view="history" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <span>History / Results</span>
+      </button>
+
+      <button class="nav-item" data-view="settings" type="button">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="provider-pill">
+        <span class="status-dot {{ 'dot-ok' if ai_configured else 'dot-warn' }}"></span>
+        <span>{{ provider_name }}: {{ 'Configured' if ai_configured else 'Not configured' }}</span>
+      </div>
+      <button class="help-link" id="helpToggleBtn" type="button">Help &amp; Shortcuts</button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation">☰</button>
+        <div>
+          <div class="topbar-eyebrow">SMART AI DOCUMENT STUDIO</div>
+          <div class="topbar-sub" id="topbarContextText">Document-first AI workspace</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="themeToggleBtn" type="button" aria-label="Toggle light/dark theme">
+          <span id="themeToggleLabel">Dark mode</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- Hidden shared file input for upload & replace -->
+      <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.md,.csv" hidden />
+
+      <!-- Global Alert / Error Banner -->
+      <div id="alertBanner" class="alert-banner hidden" role="alert">
+        <span id="alertMessage"></span>
+        <button class="btn btn-ghost btn-sm hidden" id="alertRetryBtn" type="button">Retry</button>
+      </div>
+
+      <!-- 1. DASHBOARD (Progressive Disclosure: Landing -> Active Document Workspace) -->
+      <section class="view active" id="view-dashboard">
+        <!-- STATE A: No Document Loaded (Welcome + Upload) -->
+        <div id="emptyLandingState">
+          <div class="hero-block">
+            <span class="hero-kicker">SMART AI DOCUMENT STUDIO</span>
+            <h1 class="hero-headline">Your documents, understood.</h1>
+            <p class="hero-description">
+              Turn complex documents into clear summaries, structured information, and intelligent answers.
+            </p>
+          </div>
+
+          <div class="card upload-card">
+            <div class="dropzone" id="dropzone">
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </div>
+              <p class="dropzone-title">Drag and drop your document here</p>
+              <p class="dropzone-sub">Supported formats: PDF, DOCX, TXT, MD, CSV · Max {{ max_upload_mb }} MB</p>
+              <button class="btn btn-primary" id="browseFileBtn" type="button">Browse files</button>
+              <p class="dropzone-note">Files are parsed locally first. Gemini AI is only called when you choose an operation.</p>
+            </div>
+          </div>
+
+          <div class="steps-row" aria-label="How it works">
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <span>Upload a document.</span>
+            </div>
+            <div class="step-item">
+              <span class="step-num">2</span>
+              <span>Choose an AI operation.</span>
+            </div>
+            <div class="step-item">
+              <span class="step-num">3</span>
+              <span>Generate and export results.</span>
+            </div>
+          </div>
+
+          <div class="card compact-history hidden" id="landingRecentCard">
+            <div class="card-header">
+              <h3>Recent Session Activity</h3>
+            </div>
+            <div id="landingRecentList"></div>
+          </div>
+        </div>
+
+        <!-- STATE B: Upload In Progress -->
+        <div id="uploadProgressCard" class="card progress-card hidden">
+          <div class="loading-row">
+            <div class="spinner"></div>
+            <div>
+              <div class="progress-title" id="uploadProgressTitle">Uploading document...</div>
+              <div class="muted small">Validating and extracting text locally</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE C+: Active Document Workspace (Replaces landing view after upload) -->
+        <div id="activeWorkspace" class="hidden">
+          <!-- Compact Active Document Info Card -->
+          <div class="card doc-header-card">
+            <div class="doc-header-top">
+              <div class="doc-title-wrap">
+                <span class="ready-badge">READY</span>
+                <h2 class="doc-filename" id="wsFilename">document.pdf</h2>
+              </div>
+              <div class="doc-actions">
+                <button class="btn btn-ghost btn-sm" id="replaceDocBtn" type="button">Replace document</button>
+                <button class="btn btn-danger-ghost btn-sm" id="removeDocBtn" type="button">Remove</button>
+              </div>
+            </div>
+            <div class="doc-meta-strip" id="wsMetaStrip"></div>
+          </div>
+
+          <!-- Six AI Operation Cards -->
+          <div class="workspace-section-head">
+            <h2>WHAT WOULD YOU LIKE TO DO?</h2>
+            <p class="muted">Choose an operation to explore your document.</p>
+          </div>
+
+          <div class="ops-grid" id="opsGrid">
+            <button class="op-card" data-op="summary-simple" type="button">
+              <div class="op-card-top">
+                <span class="op-icon" aria-hidden="true">✦</span>
+                <span class="op-arrow">Run →</span>
+              </div>
+              <h3>Quick Summary</h3>
+              <p>Understand the main ideas in simple language.</p>
+            </button>
+
+            <button class="op-card" data-op="summary-detailed" type="button">
+              <div class="op-card-top">
+                <span class="op-icon" aria-hidden="true">≡</span>
+                <span class="op-arrow">Run →</span>
+              </div>
+              <h3>Detailed Summary</h3>
+              <p>Explore important sections, facts, and explanations.</p>
+            </button>
+
+            <button class="op-card" data-op="summary-executive" type="button">
+              <div class="op-card-top">
+                <span class="op-icon" aria-hidden="true">◈</span>
+                <span class="op-arrow">Run →</span>
+              </div>
+              <h3>Executive Summary</h3>
+              <p>Generate a professional overview of key findings.</p>
+            </button>
+
+            <button class="op-card" data-op="extract" type="button">
+              <div class="op-card-top">
+                <span class="op-icon" aria-hidden="true">{}</span>
+                <span class="op-arrow">Configure →</span>
+              </div>
+              <h3>Structured Data Extraction</h3>
+              <p>Extract entities, dates, figures, and custom JSON.</p>
+            </button>
+
+            <button class="op-card" data-op="ask" type="button">
+              <div class="op-card-top">
+                <span class="op-icon" aria-hidden="true">?</span>
+                <span class="op-arrow">Chat →</span>
+              </div>
+              <h3>Ask Your Document</h3>
+              <p>Have a conversation and ask questions about your document.</p>
+            </button>
+
+            <button class="op-card" data-op="analyze" type="button">
+              <div class="op-card-top">
+                <span class="op-icon" aria-hidden="true">◎</span>
+                <span class="op-arrow">Run →</span>
+              </div>
+              <h3>Complete Document Analysis</h3>
+              <p>Generate an in-depth overview and structured insights.</p>
+            </button>
+          </div>
+
+          <!-- Inline Extraction Config Drawer (appears when Structured Data Extraction is selected) -->
+          <div class="card subpanel hidden" id="extractConfigPanel">
+            <div class="card-header">
+              <div>
+                <h3>Structured Data Extraction Options</h3>
+                <p class="muted small">Choose predefined fields, custom fields, or a custom JSON schema.</p>
+              </div>
+              <button class="btn btn-ghost btn-sm" id="closeExtractConfigBtn" type="button">Close</button>
+            </div>
+            <div class="form-row">
+              <label for="extractModeSelect">Extraction Mode</label>
+              <select id="extractModeSelect" class="select-input">
+                <option value="predefined">Predefined Schema (Entities, Facts, Risks, Recommendations)</option>
+                <option value="fields">Custom Comma-Separated Fields</option>
+                <option value="schema">Custom JSON Schema</option>
+              </select>
+            </div>
+            <div class="form-row hidden" id="customFieldsRow">
+              <label for="customFieldsInput">Fields (comma-separated)</label>
+              <input type="text" id="customFieldsInput" class="text-input" placeholder="company, date, revenue, risks" />
+            </div>
+            <div class="form-row hidden" id="customSchemaRow">
+              <label for="customSchemaInput">Custom JSON Schema</label>
+              <textarea id="customSchemaInput" class="textarea-input" rows="5" placeholder='{"type":"object","properties":{"client":{"type":"string"}}}'></textarea>
+            </div>
+            <div class="inline-controls">
+              <button class="btn btn-primary" id="runExtractBtn" type="button">Extract Structured JSON</button>
+            </div>
+          </div>
+
+          <!-- Dedicated Document Q&A Chat Interface -->
+          <div class="card subpanel hidden" id="qaChatPanel">
+            <div class="card-header">
+              <div>
+                <h3>Ask Your Document</h3>
+                <p class="muted small">Answers are grounded in your active document with page/section references.</p>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-ghost btn-sm" id="clearChatBtn" type="button">Clear chat</button>
+                <button class="btn btn-ghost btn-sm" id="backToWorkspaceBtn" type="button">Back to workspace</button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chatMessages">
+              <p class="empty-state">Ask a question below to start a conversation about this document.</p>
+            </div>
+
+            <form class="chat-form" id="chatForm">
+              <input type="text" id="chatInput" class="text-input" placeholder="e.g., What are the main conclusions?" required />
+              <button class="btn btn-primary" id="askSubmitBtn" type="submit">Send</button>
+            </form>
+          </div>
+
+          <!-- AI Processing Loading State -->
+          <div id="aiLoadingBox" class="card progress-card hidden">
+            <div class="loading-row">
+              <div class="spinner"></div>
+              <span id="aiLoadingText">Processing with Gemini AI...</span>
+            </div>
+          </div>
+
+          <!-- Polished Results Section (Results Third) -->
+          <section class="card result-panel hidden" id="resultPanel">
+            <div class="card-header">
+              <div>
+                <div class="result-meta-line">
+                  <span class="ready-badge">COMPLETED</span>
+                  <span class="muted small" id="resultDocName"></span>
+                </div>
+                <h3 id="resultTitle">Result</h3>
+              </div>
+              <div class="card-actions">
+                <button class="btn btn-ghost btn-sm" id="copyResultBtn" type="button">Copy</button>
+                <button class="btn btn-ghost btn-sm" id="downloadTxtBtn" type="button">Download TXT</button>
+                <button class="btn btn-ghost btn-sm" id="exportMdBtn" type="button">Export Markdown</button>
+                <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button">Export JSON</button>
+                <button class="btn btn-primary btn-sm" id="runAnotherBtn" type="button">Run another operation</button>
+              </div>
+            </div>
+            <div class="result-body" id="resultOutput"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. DOCUMENTS VIEW -->
+      <section class="view" id="view-documents">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Documents</h2>
+              <p class="muted">Manage the active document in your current session.</p>
+            </div>
+            <button class="btn btn-primary btn-sm" id="docsUploadBtn" type="button">Upload / Replace Document</button>
+          </div>
+          <div id="documentsViewBody" class="mt-md">
+            <p class="empty-state">No document is currently loaded. Upload a document from Dashboard or click Upload above.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. HISTORY / RESULTS VIEW -->
+      <section class="view" id="view-history">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>History / Results</h2>
+              <p class="muted small">Session-scoped activity log (cleared when the local server restarts).</p>
+            </div>
+          </div>
+          <div id="historyTableContainer" class="mt-md">
+            <p class="empty-state">No operations recorded in this session yet.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. SETTINGS VIEW -->
+      <section class="view" id="view-settings">
+        <div class="card">
+          <h2>Settings</h2>
+          <p class="muted">Configuration is loaded securely from <code>.env</code>. API keys are never exposed in the browser.</p>
+          <div class="settings-grid">
+            <div class="setting-item"><span>AI Provider</span><strong>{{ provider_name }}</strong></div>
+            <div class="setting-item"><span>Model</span><strong>{{ model_name }}</strong></div>
+            <div class="setting-item"><span>API Status</span><strong>{{ 'Configured' if ai_configured else 'Not configured' }}</strong></div>
+            <div class="setting-item"><span>Max Upload Size</span><strong>{{ max_upload_mb }} MB</strong></div>
+            <div class="setting-item"><span>Supported Formats</span><strong>PDF, DOCX, TXT, MD, CSV</strong></div>
+            <div class="setting-item"><span>Theme</span><strong id="settingsThemeValue">Light</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Optional Help Modal / Card -->
+      <div class="card subpanel hidden" id="helpPanel">
+        <div class="card-header">
+          <h3>Quick Help</h3>
+          <button class="btn btn-ghost btn-sm" id="closeHelpBtn" type="button">Close</button>
+        </div>
+        <ul class="help-list">
+          <li>Upload a PDF, DOCX, TXT, Markdown, or CSV file on the Dashboard.</li>
+          <li>Document parsing happens locally and does not consume Gemini API quota.</li>
+          <li>Select any of the 6 AI operation cards once the document status shows <strong>READY</strong>.</li>
+          <li>Use <strong>Ask Your Document</strong> for multi-turn Q&amp;A with page/section citations.</li>
+        </ul>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
